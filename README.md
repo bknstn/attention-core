@@ -1,6 +1,6 @@
 # Attention Core
 
-Attention Core is an offline CLI for tracking commitments and building a reading queue that fits a time budget. AI Buddy or another agent supplies structured decisions. Core stores evidence and feedback in SQLite and outputs JSON for a briefing.
+Attention Core is an offline CLI for tracking commitments and building a reading queue that fits a time budget. Any AI agent or other client can supply structured decisions as JSON Lines. Core stores evidence and feedback in SQLite and outputs briefings as JSON.
 
 ## Quick start
 
@@ -13,4 +13,4 @@ python3 -m attention_core dry-run --input examples/briefing.jsonl \
 
 Install the `attention` command with `python3 -m pip install .` in your Python environment. Use `attention ingest` to import items, `attention decision apply` to record decisions, and `attention queue` to build a briefing.
 
-[CLI reference](docs/cli.md) · [Hermes integration](docs/hermes.md) · [Architecture decisions](docs/adr/) · [Releases](docs/releases.md)
+[CLI reference](docs/cli.md) · [Architecture decisions](docs/adr/) · [Releases](docs/releases.md)

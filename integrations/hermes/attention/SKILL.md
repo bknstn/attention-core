@@ -5,7 +5,7 @@ description: Open the Attention workspace's persistent queue for a briefing, tra
 
 # Attention
 
-Use the named `attention` Hermes project. From any Buddy chat, the workspace is available at `$HOME/workspace/attention`. Read its `AGENTS.md` before applying decisions or changing commitments.
+Use the named `attention` Hermes project at `$HOME/workspace/attention`. Read its `AGENTS.md` before applying decisions or changing commitments.
 
 The operational command uses the real workspace database:
 

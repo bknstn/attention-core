@@ -25,7 +25,7 @@ git push --atomic origin main refs/tags/v0.1.1
 
 ## 0.2.0 — 2026-11-28
 
-- Adds an optional Hermes skill for running and presenting the synthetic briefing through AI Buddy. The skill runs on demand and uses the existing offline CLI.
+- Adds an optional Hermes skill for running and presenting the synthetic briefing. The skill runs on demand and uses the offline CLI.
 
 ## 0.1.0 — 2026-11-28
 

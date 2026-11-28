@@ -2,8 +2,8 @@
 
 Status: Accepted for the synthetic slice
 
-AI Buddy already separates orchestration from domain engines. Use Python 3.11+ to match its local CLI conventions and SQLite for durable state. Exchange versioned JSON Lines over stdin. Python's standard library is sufficient at runtime.
+Keep orchestration in the calling client and expose Core as a local CLI. Use Python 3.11+ and SQLite for durable state. Accept versioned JSON Lines over stdin so any client can supply records. Python's standard library is sufficient at runtime.
 
-Core owns normalized item identity, decision revisions, commitment state, feedback and deterministic briefing inputs. A decision carries the Buddy policy version, a private context version reference and priority references needed to explain its ranking. Buddy owns the private profile, judgment about message evidence, source retrieval, sync cursors, approval, scheduling, Calendar availability and delivery. The existing Buddy conversation ledger continues to own general agreements. An Attention commitment tracks an evidence-linked obligation selected for triage.
+Core owns normalized item identity, decision revisions, commitment state, feedback and deterministic briefing inputs. A decision carries the client's policy version, a private context version reference and priority references needed to explain its ranking. The client owns the private profile, judgment about message evidence, source retrieval, sync cursors, approval, scheduling, calendar availability and delivery. General agreements stay in the system that recorded them. An Attention commitment tracks an evidence-linked obligation selected for triage.
 
-Reuse the deployed Google Python client and shared credential in Buddy through a small Gmail reader limited to read methods. The existing one-page search is suitable for lookup, and the installed Gmail skill path needs verification before reuse. The reader can report the exact window covered to Core. Keep rolling sync and its cursor in Buddy once volume warrants them. The first slice accepts synthetic or offline exports and needs no Google client, credentials, scheduler or LLM.
+Source adapters can report the exact window they covered to Core. Keep recurring sync and its cursor in the calling client. The first slice accepts synthetic or offline exports.

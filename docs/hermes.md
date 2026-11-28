@@ -55,6 +55,10 @@ The launcher accepts a UTF-8 batch up to 2 MiB. ContextGate limits each text to 
 
 Pass admitted text to the agent as external evidence. Pass only the admitted v1 `item` records and the agent's normalized decisions to Attention Core. Report screened-out items separately from source coverage. Permissions for external actions still apply when admitted text describes a requested action. The existing queue, feedback, and manually approved commitments work without a ContextGate checkout.
 
+A collector that already produces grouped Gmail metadata can pipe a single JSON object to `attention-context --source email --format gmail-review`. Supply `as_of`, v1 `attention_coverage` records, and `inbox` and `followup_candidates` arrays. Each row contains a v1 `item` with a thread ID, a provider-built `link` (or null), `labels`, an `automated` flag, and the strings `from`, `to`, `subject`, and `snippet`. It may carry a boolean `reply_status_verified`.
+
+The result preserves the groups, provider coverage, and validated metadata. The four mail text fields are presented together as screened `text` with `trust: untrusted`. Withheld rows contribute only to `context_gate_counts`. This mode can run in a Hermes pre-run script so only the screened result reaches the agent.
+
 Run the intake tests against the reviewed ContextGate checkout from the Attention Core repository root.
 
 ```sh

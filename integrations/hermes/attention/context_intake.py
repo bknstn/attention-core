@@ -9,6 +9,8 @@ from attention_core.records import InputError, SCHEMA_VERSION, item as validate_
 from contextgate import Policy, inspect_content
 from contextgate.gate import SOURCES
 
+from integrations.hermes.attention.mail_review import review_batch
+
 MAX_BATCH_BYTES = 2 * 1024 * 1024
 MAX_POLICY_BYTES = 65_536
 ADMITTED = frozenset({"allow", "sanitize"})
@@ -69,8 +71,11 @@ def main():
         description="Admit external evidence for Attention triage using ContextGate.",
     )
     parser.add_argument("--source", choices=sorted(SOURCES), required=True)
+    parser.add_argument("--format", choices=("jsonl", "gmail-review"), default="jsonl")
     parser.add_argument("--policy", type=Path, help="operator-controlled ContextGate JSON policy")
     args = parser.parse_args()
+    if args.format == "gmail-review" and args.source != "email":
+        parser.error("gmail-review requires --source email")
 
     try:
         policy = load_policy(args.policy)
@@ -78,8 +83,17 @@ def main():
         print("attention-context: cannot load the ContextGate policy", file=sys.stderr)
         return 2
     try:
-        lines = read_utf8(sys.stdin.buffer, MAX_BATCH_BYTES).split("\n")
-        result = inspect_batch(lines, args.source, policy)
+        data = read_utf8(sys.stdin.buffer, MAX_BATCH_BYTES)
+        if args.format == "gmail-review":
+            try:
+                result = review_batch(
+                    json.loads(data, object_pairs_hook=unique_keys),
+                    lambda entries: inspect_batch(entries, args.source, policy),
+                )
+            except (ValueError, RecursionError):
+                raise InputError("invalid Gmail review export") from None
+        else:
+            result = inspect_batch(data.split("\n"), args.source, policy)
     except InputError as error:
         print(f"attention-context: {error}", file=sys.stderr)
         return 2

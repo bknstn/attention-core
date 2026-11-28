@@ -18,6 +18,11 @@ git tag -a v0.1.1 -m "Attention Core 0.1.1"
 git push --atomic origin main refs/tags/v0.1.1
 ```
 
+## 0.5.0 — 2026-11-28
+
+- Adds a Gmail metadata review format for screening grouped inbox and follow-up results before model triage.
+- Retains provider coverage records and reports withheld counts separately. The JSON Lines and SQLite versions stay at v1.
+
 ## 0.4.0 — 2026-11-28
 
 - Adds a ContextGate intake command for the optional Hermes workspace. Only admitted external text reaches triage, tagged as untrusted. Quarantined and blocked items are counted and omitted.

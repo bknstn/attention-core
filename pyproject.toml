@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "attention-core"
+dynamic = ["version"]
+description = "Local attention queues and commitment tracking for agents"
+requires-python = ">=3.11"
+readme = "README.md"
+
+[project.scripts]
+attention = "attention_core.cli:main"
+
+[tool.setuptools]
+packages = ["attention_core"]
+
+[tool.setuptools.dynamic]
+version = {attr = "attention_core.__version__"}

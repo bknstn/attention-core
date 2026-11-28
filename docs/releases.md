@@ -1,0 +1,24 @@
+# Releases
+
+Attention Core uses Semantic Versioning. During the initial `0.x` series, use a patch release for compatible fixes and a minor release for features or breaking changes. Explain breaking changes and any required upgrade steps in the release notes.
+
+The package version is defined in [`attention_core/__init__.py`](../attention_core/__init__.py) and is available through `attention --version`. Git release tags use the form `v0.1.0`. The JSON Lines contract and SQLite migrations are versioned independently. A package release can retain existing contract and database versions.
+
+To prepare a release, update the package version and the release notes, then run the test suite and verify the installed CLI:
+
+```sh
+python3 -B -m unittest discover -s tests -v
+attention --version
+```
+
+Commit the reviewed changes and create an annotated tag on that commit. For example, to publish `0.1.1` from `main`:
+
+```sh
+git tag -a v0.1.1 -m "Attention Core 0.1.1"
+git push --atomic origin main refs/tags/v0.1.1
+```
+
+## 0.1.0 — 2026-11-28
+
+- Establishes the offline CLI for importing items, managing commitments and feedback, and generating budgeted reading queues.
+- Introduces JSON Lines contract v1, SQLite migration 1, and an in-memory dry run with a synthetic fixture.

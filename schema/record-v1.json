@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Attention Core JSON Lines record, version 1",
+  "oneOf": [
+    {"$ref": "#/$defs/item"},
+    {"$ref": "#/$defs/coverage"},
+    {"$ref": "#/$defs/decision"},
+    {"$ref": "#/$defs/feedback"}
+  ],
+  "$defs": {
+    "token": {"type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$"},
+    "source": {"type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}:[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$"},
+    "item_id": {"type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}:[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}:[A-Za-z0-9_-][A-Za-z0-9_.-]{0,127}$"},
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{1,6})?(Z|[+-][0-9]{2}:[0-5][0-9])$",
+      "not": {"pattern": "-00:00$"}
+    },
+    "day_or_instant": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        {"$ref": "#/$defs/timestamp"}
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "\\S"
+    },
+    "revision": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "type", "id", "received_at"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "type": {"const": "item"},
+        "id": {"$ref": "#/$defs/item_id"},
+        "received_at": {"$ref": "#/$defs/timestamp"},
+        "thread_id": {"$ref": "#/$defs/token"},
+        "source_url": {"type": "string", "maxLength": 2048, "format": "uri", "pattern": "^https://"}
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "type", "id", "source", "scope_ref", "window_start", "window_end", "attempted_at", "status"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "type": {"const": "coverage"},
+        "id": {"$ref": "#/$defs/token"},
+        "source": {"$ref": "#/$defs/source"},
+        "scope_ref": {"$ref": "#/$defs/token"},
+        "window_start": {"$ref": "#/$defs/timestamp"},
+        "window_end": {"$ref": "#/$defs/timestamp"},
+        "attempted_at": {"$ref": "#/$defs/timestamp"},
+        "status": {"enum": ["complete", "partial", "failed"]}
+      }
+    },
+    "commitment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision", "status", "deadline", "follow_up_on", "next_step"],
+      "properties": {
+        "id": {"$ref": "#/$defs/token"},
+        "revision": {"$ref": "#/$defs/revision"},
+        "status": {"enum": ["open", "waiting_on_user", "waiting_on_other", "resolved", "dismissed"]},
+        "deadline": {"$ref": "#/$defs/day_or_instant"},
+        "follow_up_on": {"$ref": "#/$defs/day_or_instant"},
+        "next_step": {"$ref": "#/$defs/text"}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "type", "item_id", "revision", "decided_at", "priority", "kind", "title", "reason",
+        "confidence", "evidence_refs", "priority_refs", "context_version", "policy_version"
+      ],
+      "properties": {
+        "schema_version": {"const": 1},
+        "type": {"const": "decision"},
+        "item_id": {"$ref": "#/$defs/item_id"},
+        "revision": {"$ref": "#/$defs/revision"},
+        "decided_at": {"$ref": "#/$defs/timestamp"},
+        "priority": {"enum": ["P0", "P1", "P2", "P3", "review"]},
+        "kind": {"enum": ["action", "decision", "waiting_for", "reading", "routine", "unknown"]},
+        "title": {"$ref": "#/$defs/text"},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 500, "pattern": "\\S"},
+        "confidence": {"enum": ["high", "medium", "low"]},
+        "evidence_refs": {
+          "type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/item_id"}
+        },
+        "priority_refs": {"type": "array", "maxItems": 100, "uniqueItems": true, "items": {"$ref": "#/$defs/token"}},
+        "context_version": {"$ref": "#/$defs/token"},
+        "policy_version": {"$ref": "#/$defs/token"},
+        "estimated_minutes": {"type": "integer", "minimum": 1, "maximum": 1440},
+        "reading_score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "reading_expires_at": {"$ref": "#/$defs/timestamp"},
+        "content_key": {"$ref": "#/$defs/token"},
+        "commitment": {"$ref": "#/$defs/commitment"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"priority": {"enum": ["P0", "P1"]}}},
+          "then": {"properties": {"kind": {"enum": ["action", "decision", "waiting_for"]}}}
+        },
+        {
+          "if": {"properties": {"priority": {"enum": ["P0", "P1"]}, "confidence": {"enum": ["high", "medium"]}}},
+          "then": {"required": ["commitment"]},
+          "else": {"not": {"required": ["commitment"]}}
+        },
+        {
+          "if": {"properties": {"priority": {"const": "P2"}}},
+          "then": {
+            "properties": {"kind": {"const": "reading"}},
+            "required": ["estimated_minutes", "reading_score", "reading_expires_at"]
+          },
+          "else": {
+            "not": {"anyOf": [{"required": ["reading_score"]}, {"required": ["reading_expires_at"]}, {"required": ["content_key"]}]}
+          }
+        }
+      ]
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "type", "id", "item_id", "decision_revision", "recorded_at", "rating"],
+      "properties": {
+        "schema_version": {"const": 1},
+        "type": {"const": "feedback"},
+        "id": {"$ref": "#/$defs/token"},
+        "item_id": {"$ref": "#/$defs/item_id"},
+        "decision_revision": {"$ref": "#/$defs/revision"},
+        "recorded_at": {"$ref": "#/$defs/timestamp"},
+        "rating": {
+          "enum": ["useful", "not_useful", "wrong_priority", "already_handled", "more_like_this", "less_like_this",
+                   "snoozed", "dismissed", "restored"]
+        },
+        "until": {"$ref": "#/$defs/timestamp"}
+      },
+      "if": {"properties": {"rating": {"const": "snoozed"}}},
+      "then": {"required": ["until"]},
+      "else": {"not": {"required": ["until"]}}
+    }
+  }
+}

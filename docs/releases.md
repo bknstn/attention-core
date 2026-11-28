@@ -18,6 +18,11 @@ git tag -a v0.1.1 -m "Attention Core 0.1.1"
 git push --atomic origin main refs/tags/v0.1.1
 ```
 
+## 0.3.0 — 2026-11-28
+
+- Adds a named Hermes workspace layout with a CLI launcher and persistent, workspace-local SQLite state.
+- Routes the Attention skill to the live workspace queue. The synthetic fixture remains available through the standalone CLI.
+
 ## 0.2.0 — 2026-11-28
 
 - Adds an optional Hermes skill for running and presenting the synthetic briefing through AI Buddy. The skill runs on demand and uses the existing offline CLI.

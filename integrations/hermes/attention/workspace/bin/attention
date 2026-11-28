@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run the published Core checkout with this workspace's default database.
+set -eu
+
+workspace=$(CDPATH='' cd "$(dirname "$0")/.." && pwd -P)
+core="${HERMES_HOME:-$HOME/.hermes}/attention/core"
+
+if [ ! -f "$core/attention_core/__main__.py" ]; then
+  printf '%s\n' 'Attention Core checkout is missing from the active Hermes profile.' >&2
+  exit 3
+fi
+
+export ATTENTION_DB="$workspace/state/attention.sqlite3"
+export PYTHONPATH="$core"
+exec python3 -P -B -m attention_core "$@"

@@ -1,17 +1,24 @@
 # Hermes integration
 
-## On-demand synthetic demo
+## Install the workspace
 
-Install the [Attention skill](../integrations/hermes/attention/SKILL.md) in the intended Hermes profile. Set `HERMES_HOME` to that profile's private home. Put a checkout of the reviewed, published Attention Core revision at `$HERMES_HOME/attention/core`, then install the skill from that checkout:
+Set `HERMES_HOME` to the intended private Hermes profile and put a checkout of the reviewed, published Attention Core revision at `$HERMES_HOME/attention/core`. The [workspace files](../integrations/hermes/attention/workspace/) provide a launcher with a workspace-specific database and instructions for Buddy. From the target host:
 
 ```sh
 umask 077
-install -d -m 700 "$HERMES_HOME/skills/attention"
-install -m 600 "$HERMES_HOME/attention/core/integrations/hermes/attention/SKILL.md" \
-  "$HERMES_HOME/skills/attention/SKILL.md"
+workspace="$HOME/workspace/attention"
+integration="$HERMES_HOME/attention/core/integrations/hermes/attention"
+install -d -m 700 "$workspace/bin" "$workspace/state" "$HERMES_HOME/skills/attention"
+install -m 700 "$integration/workspace/bin/attention" "$workspace/bin/attention"
+install -m 600 "$integration/workspace/AGENTS.md" "$workspace/AGENTS.md"
+"$workspace/bin/attention" ingest --input /dev/null
+hermes project create attention "$workspace" --slug attention
+install -m 600 "$integration/SKILL.md" "$HERMES_HOME/skills/attention/SKILL.md"
 ```
 
-In a fresh Buddy conversation, ask it to use the `attention` skill and show the synthetic briefing. The sample has three commitments, one item for review, and 12 of 15 optional reading minutes. The same smoke test can be run by executing the command in the skill. The demo uses an in-memory database and fixture records.
+Run `hermes project show attention` to verify registration. On upgrade, retain `state/attention.sqlite3`, refresh the installed files from the published revision, and reuse the project registration. The `ingest` command above initializes or migrates the schema with zero imported records.
+
+Open a conversation in the `attention` workspace or ask Buddy to show the Attention queue. The [skill](../integrations/hermes/attention/SKILL.md) routes the request to the same workspace launcher. A fresh workspace starts with an empty queue and unknown coverage. An explicitly requested commitment from the user can be recorded before any mail connection is configured.
 
 ## Existing integration points
 

@@ -1,4 +1,17 @@
-# Hermes integration plan
+# Hermes integration
+
+## On-demand synthetic demo
+
+Install the [Attention skill](../integrations/hermes/attention/SKILL.md) in the intended Hermes profile. Set `HERMES_HOME` to that profile's private home. Put a checkout of the reviewed, published Attention Core revision at `$HERMES_HOME/attention/core`, then install the skill from that checkout:
+
+```sh
+umask 077
+install -d -m 700 "$HERMES_HOME/skills/attention"
+install -m 600 "$HERMES_HOME/attention/core/integrations/hermes/attention/SKILL.md" \
+  "$HERMES_HOME/skills/attention/SKILL.md"
+```
+
+In a fresh Buddy conversation, ask it to use the `attention` skill and show the synthetic briefing. The sample has three commitments, one item for review, and 12 of 15 optional reading minutes. The same smoke test can be run by executing the command in the skill. The demo uses an in-memory database and fixture records.
 
 ## Existing integration points
 
@@ -12,7 +25,7 @@ Inventory existing digests and collectors for overlapping sources before proposi
 
 ## Workspace and personal priorities
 
-Add an `attention` workspace to the intended Buddy instance only after the dry run is reviewed. Keep source reads, the export adapter, and the workspace policy there. Store Core's database in private state. Buddy should hand Core normalized records through stdin, and render the CLI response in the existing Telegram channel only under a separately approved delivery configuration.
+For a live pilot, keep source reads, the export adapter, and the workspace policy in the private `attention` workspace. Store Core's database in private state. Buddy should hand Core normalized records through stdin. Recurring delivery through the existing Telegram channel needs separate approval.
 
 Use the owner's private profile for stable life domains. Materialize a small attention context version inside Buddy containing only the current priorities used for triage. For each priority keep a stable ID, title, domain, weight, status, effective dates, origin, evidence references and last review date. Temporary or inferred priorities can be proposed for confirmation and used conservatively in optional ranking. Expired priorities should leave that ranking, and unresolved commitments should stay open. Keep personal context versions privately so the `context_version` and `priority_refs` in a decision remain explainable. Preserve family, rest and leisure as valid priorities. The synthetic examples are illustrative.
 

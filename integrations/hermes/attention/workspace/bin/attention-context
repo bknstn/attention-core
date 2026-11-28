@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run the source gate with the published checkouts for this Hermes profile.
+set -eu
+
+attention_home="${HERMES_HOME:-$HOME/.hermes}/attention"
+intake="$attention_home/core/integrations/hermes/attention/context_intake.py"
+gate="$attention_home/context-gate"
+
+if [ ! -f "$intake" ] || [ ! -f "$gate/contextgate/__init__.py" ]; then
+  printf '%s\n' 'Attention source intake or ContextGate is missing from the active Hermes profile.' >&2
+  exit 3
+fi
+
+export PYTHONPATH="$attention_home/core:$gate"
+exec python3 -P -B "$intake" "$@"

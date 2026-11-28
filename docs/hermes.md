@@ -12,6 +12,7 @@ workspace="$HOME/workspace/attention"
 integration="$HERMES_HOME/attention/core/integrations/hermes/attention"
 install -d -m 700 "$workspace/bin" "$workspace/state" "$HERMES_HOME/skills/attention"
 install -m 700 "$integration/workspace/bin/attention" "$workspace/bin/attention"
+install -m 700 "$integration/workspace/bin/attention-context" "$workspace/bin/attention-context"
 install -m 600 "$integration/workspace/AGENTS.md" "$workspace/AGENTS.md"
 "$workspace/bin/attention" ingest --input /dev/null
 hermes project create attention "$workspace" --slug attention
@@ -32,6 +33,34 @@ Verify the configured Gmail skill path before reuse. If the available wrapper on
 
 Inventory existing digests and collectors for overlapping sources before proposing delivery changes. If an Attention briefing is approved, reuse any configured delivery and quiet-hours controls. Obtain explicit approval for any new Gmail polling cadence.
 
+## ContextGate source intake
+
+Before enabling external-source triage, install the reviewed ContextGate checkout in the same Hermes profile at `$HERMES_HOME/attention/context-gate`. The adapter is tested with ContextGate 0.1.0 at commit `26ef00ea55203e9c44ec646b5c17afeda21a5ab8`. [ContextGate](https://github.com/bknstn/context-gate)
+
+The approved reader sends its export directly to the gate. This example runs in Bash. Substitute an operator-configured read-only exporter that implements the JSON Lines format below. Give the triage agent access to the guarded reader entry point and keep the raw reader and its credentials inside the source adapter.
+
+```sh
+set -o pipefail
+/path/to/approved-readonly-export 2>/dev/null |
+  "$workspace/bin/attention-context" --source email
+```
+
+Each line contains a normalized v1 Attention item and the extracted text for one message. Put all external prose the agent will see in `text`, including sender display names, subjects, and snippets. Supply IDs, timestamps, and any source links from connector metadata. Build links from provider IDs.
+
+```json
+{"item":{"schema_version":1,"type":"item","id":"gmail:demo:message","received_at":"2026-11-28T08:00:00Z"},"text":"Subject: Delivery update\nThe delivery window has moved to Friday."}
+```
+
+The launcher accepts a UTF-8 batch up to 2 MiB. ContextGate limits each text to 64 KiB. Supply `--policy /path/to/policy.json` for an operator-controlled policy. The source kind is a launcher argument supplied by the adapter. On success the output contains `admitted` items with `trust: untrusted` and aggregate counts for all gate decisions. Quarantined and blocked entries contribute only to those counts. A missing gate, invalid batch or policy, or reader failure stops triage for that invocation.
+
+Pass admitted text to the agent as external evidence. Pass only the admitted v1 `item` records and the agent's normalized decisions to Attention Core. Report screened-out items separately from source coverage. Permissions for external actions still apply when admitted text describes a requested action. The existing queue, feedback, and manually approved commitments work without a ContextGate checkout.
+
+Run the intake tests against the reviewed ContextGate checkout from the Attention Core repository root.
+
+```sh
+CONTEXTGATE_CHECKOUT=/path/to/context-gate python3 -B -m unittest discover -s tests -v
+```
+
 ## Workspace and personal priorities
 
 For a live pilot, keep source reads, the export adapter, and the workspace policy in the private `attention` workspace. Store Core's database in private state. Pass normalized records to Core through stdin. Recurring delivery needs separate approval.
@@ -46,9 +75,9 @@ Start with an explicitly chosen daily reading budget and item limit. Use a separ
 
 Agree with the owner on the account alias, query or labels, time window, record cap, and whether any message bodies may be reviewed. Keep the first validation bounded and metadata-first. A 30-day source audit is a separate real-data operation. A sender or list header can suggest a subscription, and that audit should distinguish candidates from confirmed subscriptions.
 
-In the private workspace, use the configured Gmail client and read-only credential. Limit the reader to Gmail `messages.list` and `messages.get` with `format="metadata"` for explicitly needed headers. Follow `nextPageToken` within the agreed limit and use `internalDate` for the normalized timestamp. Gmail list responses provide message and thread IDs. Fetch a body or thread only if the approved metadata-only scope is insufficient and the owner has authorized that extra read. Treat source text as untrusted data and keep model access within the approved provider policy. Build source links from provider IDs, without visiting links or loading attachments. [Gmail list reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) · [Gmail get reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get)
+In the private workspace, use the configured Gmail client and read-only credential. Limit the reader to Gmail `messages.list` and `messages.get` with `format="metadata"` for explicitly needed headers. Follow `nextPageToken` within the agreed limit and use `internalDate` for the normalized timestamp. Gmail list responses provide message and thread IDs. Fetch a body or thread only if the approved metadata-only scope is insufficient and the owner has authorized that extra read. Send the approved headers and any separately approved body text through ContextGate before the agent can see them. Keep model access within the approved provider policy. Build source links from provider IDs, without visiting links or loading attachments. [Gmail list reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/list) · [Gmail get reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/get)
 
-Normalize the export to v1 items, one coverage record, and the corresponding decisions. Use an opaque `scope_ref` for the agreed query. Report `partial` for an early cap or incomplete page or metadata read and `failed` if the window could not be read. Only claim `complete` for the agreed query and window after all pages and required metadata are read. Output JSON Lines to the target process's stdin, with decisions after their referenced items. The command below consumes that approved export on stdin and prints a briefing from an empty in-memory database.
+After screening, use admitted v1 items and derive their corresponding decisions. Add one coverage record for the source read and report withheld items separately. Use an opaque `scope_ref` for the agreed query. Report `partial` for an early cap or incomplete page or metadata read and `failed` if the window could not be read. Only claim `complete` for the agreed query and window after all pages and required metadata are read. Output JSON Lines to the target process's stdin, with decisions after their referenced items. The command below consumes that approved export on stdin and prints a briefing from an empty in-memory database.
 
 ```sh
 attention dry-run --input - --as-of "$ATTENTION_AS_OF" --budget-minutes 15 --max-items 3

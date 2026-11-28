@@ -18,6 +18,11 @@ git tag -a v0.1.1 -m "Attention Core 0.1.1"
 git push --atomic origin main refs/tags/v0.1.1
 ```
 
+## 0.4.0 — 2026-11-28
+
+- Adds a ContextGate intake command for the optional Hermes workspace. Only admitted external text reaches triage, tagged as untrusted. Quarantined and blocked items are counted and omitted.
+- On upgrade, install the new workspace launcher and keep a separate ContextGate checkout for source intake. The JSON Lines and SQLite versions stay at v1. [Hermes setup](hermes.md)
+
 ## 0.3.0 — 2026-11-28
 
 - Adds a named Hermes workspace layout with a CLI launcher and persistent, workspace-local SQLite state.

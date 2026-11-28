@@ -6,4 +6,4 @@
 
 ## Optional integrations
 
-- [Hermes integration](hermes.md) covers installing the persistent workspace, Gmail access, and the approval-gated dry run.
+- [Hermes integration](hermes.md) covers the persistent workspace, ContextGate source intake, and the approval-gated Gmail dry run.
